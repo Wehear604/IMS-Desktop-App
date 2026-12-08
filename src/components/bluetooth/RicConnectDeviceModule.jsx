@@ -37,6 +37,7 @@ import {
   getITEPrimeCurrentVolume,
   getITEPrimeVolume,
 } from "../../store/actions/deviceQcAction";
+import { checkDuplicateMacApi } from "../../apis/deviceQc.api";
 // import WriteSafeBudsDataToDevice from "./WriteSafeBudsDataToDevice";
 
 const modalStyle = {
@@ -492,7 +493,7 @@ const RicConnectDevice = ({
     }
   }, [BLE_STORE.BTEdisconnect]);
 
-  const handleDeviceSelected = (deviceId) => {
+  const handleDeviceSelected = async (deviceId) => {
     setSelectingDeviceId(deviceId);
     // if (fitting.device_type === DEVICES.ITE_PRIME) {
     //   runClassicCheck({
@@ -504,6 +505,26 @@ const RicConnectDevice = ({
     dispatch(DeviceMACAction(deviceId));
     if (window.electronAPI) {
       window.electronAPI.selectBluetoothDevice(deviceId);
+    }
+
+    try {
+      const deviceType = fitting?.device_type;
+      if (deviceType) {
+        const response = await checkDuplicateMacApi({
+          mac: deviceId,
+          device: deviceType,
+        });
+        if (response?.data?.duplicate) {
+          dispatch(
+            callSnackBar(
+              `Duplicate MAC found. Are you sure you want to proceed ahead?`,
+              SNACK_BAR_VARIETNS.warning,
+            ),
+          );
+        }
+      }
+    } catch (error) {
+      console.error("Duplicate MAC check failed:", error);
     }
   };
 
