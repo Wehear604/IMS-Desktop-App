@@ -229,6 +229,7 @@ export default {
   fetchDeviceQc: `${domain}api/qc-device/fetch`,
   fetchByIdDeviceQc: `${domain}api/qc-device/fetch-by-id`,
   fetchDeviceCounts: `${domain}api/qc-device/fetch-count-device-wise`,
+  checkDuplicateMac: `${domain}api/qc-device/check-duplicate-mac`,
 
   createDeviceQc: `${domain}api/qc-device/create`,
   fetchDeviceQc: `${domain}api/qc-device/fetch`,
