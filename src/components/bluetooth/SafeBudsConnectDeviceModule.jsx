@@ -42,7 +42,10 @@ import {
   SafeBudsVersionRead,
 } from "../../store/actions/deviceQcAction";
 import ReadBLEName from "../../pages/wehearDeviceQc/safebuds/ReadBLEName";
-import { fetchQcMacCheckByIdApi } from "../../apis/qcmac.api";
+import {
+  CreateQcMacCheckApi,
+  fetchQcMacCheckByIdApi,
+} from "../../apis/qcmac.api";
 import { callApiAction } from "../../store/actions/commonAction";
 import { runClassicCheck } from "../../utils/classicSocket";
 import { CenteredBox } from "../layouts/OneViewBox";
@@ -321,9 +324,26 @@ const SafeBudsConnectDeviceModule = ({
       const currentVersion = await dispatch(
         SafeBudsVersionRead({
           type: "SafeBudsVersionRead",
-          isVersionRead: false,
-          latestVersion: getMacId.current?.currentversion,
+          isVersionRead: true,
+          latestVersion: "V2",
         }),
+      );
+
+      dispatch(
+        callApiAction(
+          async () =>
+            await CreateQcMacCheckApi({
+              device_type: deviceData?.device_type,
+              mac: deviceData?.mac,
+              version: device?.latestVersion,
+            }),
+          async (response) => {
+            console.log("first CreateQcMacCheckApi", response);
+          },
+          (err) => {
+            console.log("first CreateQcMacCheckApi", err);
+          },
+        ),
       );
       // dispatch(
       //   DeviceVersionAction(currentVersion, getMacId.current?.currentversion),
@@ -538,27 +558,53 @@ const SafeBudsConnectDeviceModule = ({
   const handleDeviceSelected = (deviceId) => {
     dispatch(
       callApiAction(
+        // 1. Fetch existing QC record
         async () =>
           await fetchQcMacCheckByIdApi({
             mac: deviceId,
             device_type: DEVICES.SAFE_BUDS,
           }),
+
+        // 2. Check version and conditionally create QC log
+        async (data) => {
+          console.log("QC fetch response:", data);
+
+          if (data?.data?.version) {
+            console.log("Version exists. Skipping QC log creation.");
+            return data;
+          }
+
+          console.log("Version missing. Creating QC log.");
+
+          return await CreateQcMacCheckApi({
+            device_type: DEVICES.SAFE_BUDS,
+            mac: deviceId,
+            version: "V2",
+          });
+        },
+
+        // 3. Success callback
         async (response) => {
           getMacId.current = response;
+
           runClassicCheck({
             mac: deviceId,
             name: "safe",
           });
         },
+
+        // 4. Error callback
         (err) => {
           console.log("first err", err);
         },
       ),
     );
+
     setSelectingDeviceId(deviceId);
     setLoading1(true);
     selectingDeviceId1.current = deviceId;
     dispatch(DeviceMACAction(deviceId));
+
     if (window.electronAPI) {
       window.electronAPI.selectBluetoothDevice(deviceId);
     }

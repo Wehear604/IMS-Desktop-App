@@ -74,6 +74,8 @@ import OneViewBox from "../../components/layouts/OneViewBox";
 import { center } from "../../assets/css/theme/common";
 import HearNuConnectDeviceModule from "../../components/bluetooth/HearNuConnectDeviceModule";
 import ITEOptimaDeviceTesting from "./ITEOptimaDeviceTesting";
+import { CreateQcMacCheckApi } from "../../apis/qcmac.api";
+import { callApiAction } from "../../store/actions/commonAction";
 // import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 const Header = styled(Typography)(({ theme }) => ({
   color: theme.palette.text.secondary,
@@ -190,29 +192,46 @@ const ConnectButton = ({
         ),
       );
     } else if (device.device_type == DEVICES.SAFE_BUDS) {
-      if (device.device_type == DEVICES.SAFE_BUDS && !device?.fotfile1) {
-        // dispatch(SafeBudsVersionRead({ type: "SafeBudsVersionRead" }));
-        dispatch(SetStepAction(0));
-        dispatch(
-          openModal(
-            <SafeBudsFotUpload fotfile={fotfile} />,
-            "sm",
-            true,
-            "deviceAudioMicCheck",
-          ),
-        );
-      } else {
-        dispatch(
-          SafeBudsVersionRead({
-            type: "SafeBudsVersionRead",
-            isVersionRead: true,
-            latestVersion: device.latestVersion,
-          }),
-        );
-        dispatch(
-          openModal(<SafebudsMainUi />, "lg", true, "deviceAudioMicCheck"),
-        );
-      }
+      // if (device.device_type == DEVICES.SAFE_BUDS && !device?.fotfile1) {
+      //   // dispatch(SafeBudsVersionRead({ type: "SafeBudsVersionRead" }));
+      //   dispatch(SetStepAction(0));
+      //   dispatch(
+      //     openModal(
+      //       <SafeBudsFotUpload fotfile={fotfile} />,
+      //       "sm",
+      //       true,
+      //       "deviceAudioMicCheck",
+      //     ),
+      //   );
+      // } else {        //Changes made for the compulsory no fot upload for safebuds
+      dispatch(
+        SafeBudsVersionRead({
+          type: "SafeBudsVersionRead",
+          isVersionRead: true,
+          latestVersion: device.latestVersion,
+        }),
+      );
+
+      dispatch(
+        callApiAction(
+          async () =>
+            await CreateQcMacCheckApi({
+              device_type: deviceData?.device_type,
+              mac: deviceData?.mac,
+              version: device?.latestVersion,
+            }),
+          async (response) => {
+            console.log("first CreateQcMacCheckApi", response);
+          },
+          (err) => {
+            console.log("first CreateQcMacCheckApi", err);
+          },
+        ),
+      );
+      dispatch(
+        openModal(<SafebudsMainUi />, "lg", true, "deviceAudioMicCheck"),
+      );
+      // }             //Changes made for the compulsory no fot upload for safebuds
     } else {
       dispatch(
         openModal(<DeviceAudioMicCheckUi />, "sm", true, "deviceAudioMicCheck"),
@@ -544,7 +563,7 @@ const DeviceConnectUi = () => {
         return null;
     }
   };
-console.log("deviceDataStore", deviceDataStore);
+  console.log("deviceDataStore", deviceDataStore);
   const isSingleCardType = [
     DEVICES.SAFE_BUDS,
     DEVICES.WEHEAR_2_0,
