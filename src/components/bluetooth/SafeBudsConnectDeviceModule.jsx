@@ -584,14 +584,6 @@ const SafeBudsConnectDeviceModule = ({
         },
 
         // 3. Success callback
-        async (response) => {
-          getMacId.current = response;
-
-          runClassicCheck({
-            mac: deviceId,
-            name: "safe",
-          });
-        },
 
         // 4. Error callback
         (err) => {
@@ -599,6 +591,11 @@ const SafeBudsConnectDeviceModule = ({
         },
       ),
     );
+
+    runClassicCheck({
+      mac: deviceId,
+      name: "safe",
+    });
 
     setSelectingDeviceId(deviceId);
     setLoading1(true);

@@ -208,7 +208,7 @@ const ConnectButton = ({
         SafeBudsVersionRead({
           type: "SafeBudsVersionRead",
           isVersionRead: true,
-          latestVersion: device.latestVersion,
+          latestVersion: "V2",
         }),
       );
 
