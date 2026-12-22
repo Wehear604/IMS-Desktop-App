@@ -212,22 +212,22 @@ const ConnectButton = ({
         }),
       );
 
-      dispatch(
-        callApiAction(
-          async () =>
-            await CreateQcMacCheckApi({
-              device_type: deviceData?.device_type,
-              mac: deviceData?.mac,
-              version: device?.latestVersion,
-            }),
-          async (response) => {
-            console.log("first CreateQcMacCheckApi", response);
-          },
-          (err) => {
-            console.log("first CreateQcMacCheckApi", err);
-          },
-        ),
-      );
+      // dispatch(
+      //   callApiAction(
+      //     async () =>
+      //       await CreateQcMacCheckApi({
+      //         device_type: device?.device_type || DEVICES.SAFE_BUDS,
+      //         mac: device?.mac,
+      //         version: device?.latestVersion,
+      //       }),
+      //     async (response) => {
+      //       console.log("first CreateQcMacCheckApi", response);
+      //     },
+      //     (err) => {
+      //       console.log("first CreateQcMacCheckApi", err);
+      //     },
+      //   ),
+      // );
       dispatch(
         openModal(<SafebudsMainUi />, "lg", true, "deviceAudioMicCheck"),
       );

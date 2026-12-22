@@ -329,22 +329,22 @@ const SafeBudsConnectDeviceModule = ({
         }),
       );
 
-      dispatch(
-        callApiAction(
-          async () =>
-            await CreateQcMacCheckApi({
-              device_type: deviceData?.device_type,
-              mac: deviceData?.mac,
-              version: device?.latestVersion,
-            }),
-          async (response) => {
-            console.log("first CreateQcMacCheckApi", response);
-          },
-          (err) => {
-            console.log("first CreateQcMacCheckApi", err);
-          },
-        ),
-      );
+      // dispatch(
+      //   callApiAction(
+      //     async () =>
+      //       await CreateQcMacCheckApi({
+      //         device_type: device?.device_type || DEVICES.SAFE_BUDS,
+      //         mac: deviceData?.mac,
+      //         version: "V2",
+      //       }),
+      //     async (response) => {
+      //       console.log("first CreateQcMacCheckApi", response);
+      //     },
+      //     (err) => {
+      //       console.log("first CreateQcMacCheckApi", err);
+      //     },
+      //   ),
+      // );
       // dispatch(
       //   DeviceVersionAction(currentVersion, getMacId.current?.currentversion),
       // );
@@ -569,7 +569,7 @@ const SafeBudsConnectDeviceModule = ({
         async (data) => {
           console.log("QC fetch response:", data);
 
-          if (data?.data?.version) {
+          if (data?.version) {
             console.log("Version exists. Skipping QC log creation.");
             return data;
           }
