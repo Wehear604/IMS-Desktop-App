@@ -308,6 +308,72 @@ const deviceQcReducer = (state = initialState, action) => {
             : state.modeRight,
       };
 
+    case actions.SET_HEAR_NU_OSSEA_CURRENT_VOLUME:
+      return {
+        ...state,
+        currentVolume: action.volume,
+        start: true,
+      };
+    case actions.SET_HEAR_NU_OSSEA_VOLUME:
+      console.log("Volume comparison:", state.currentVolume, action.volume);
+
+      return {
+        ...state,
+
+        volumeLeft:
+          action.side === LISTENING_SIDE.LEFT
+            ? action.volume
+            : state.volumeLeft,
+
+        volumeRight:
+          action.side === LISTENING_SIDE.RIGHT
+            ? action.volume
+            : state.volumeRight,
+
+        // Higher numeric value means volume increased
+        volumeIncrease:
+          state.currentVolume < action.volume ? true : state.volumeIncrease,
+
+        // Lower numeric value means volume decreased
+        volumeDecrease:
+          state.currentVolume > action.volume ? true : state.volumeDecrease,
+
+        currentVolume: action.volume,
+      };
+
+    case actions.SET_HEAR_NU_OSSEA_MODE:
+      return {
+        ...state,
+
+        modeLeft:
+          action.device_side === LISTENING_SIDE.LEFT ||
+          action.device_side === LISTENING_SIDE.RIGHT
+            ? action.isChecked
+              ? [
+                  ...new Set(
+                    [...state.modeLeft, action.mode].filter(
+                      (v) => v !== undefined,
+                    ),
+                  ),
+                ]
+              : state.modeLeft.filter((v) => v !== action.mode)
+            : state.modeLeft,
+
+        modeRight:
+          action.device_side === LISTENING_SIDE.LEFT ||
+          action.device_side === LISTENING_SIDE.RIGHT
+            ? action.isChecked
+              ? [
+                  ...new Set(
+                    [...state.modeRight, action.mode].filter(
+                      (v) => v !== undefined,
+                    ),
+                  ),
+                ]
+              : state.modeRight.filter((v) => v !== action.mode)
+            : state.modeRight,
+      };
+
     case actions.SET_SAFE_BUDS_TAP:
       return {
         ...state,

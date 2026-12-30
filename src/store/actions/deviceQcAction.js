@@ -23,6 +23,25 @@ import {
 import { DeviceVersionAction } from "./deviceDataAction";
 import WriteITEDataToDevice from "../../pages/wehearDeviceQc/ite/WriteITEDataToDevice";
 
+const HEARNU_VOLUME_MAP = {
+  0x0000: 0,
+  0x007a: 1,
+  0x0226: 2,
+  0x0503: 3,
+  0x08f4: 4,
+  0x0df8: 5,
+  0x142d: 6,
+  0x1b76: 7,
+  0x23f0: 8,
+  0x2d7e: 9,
+  0x383d: 10,
+  0x440f: 11,
+  0x50f4: 12,
+  0x5f0b: 13,
+  0x6e35: 14,
+  0x7e72: 15,
+};
+
 const gattLock = (() => {
   let busy = false;
   return async (fn) => {
@@ -346,6 +365,7 @@ export const readRicMode = (side, deviceObj, onSuccess = () => {}) => {
 
 import WriteSnToDevice from "../../components/bluetooth/WriteSereialNumberToRic";
 import ReadRicSerialNumberToDevice from "../../pages/wehearDeviceQc/ric/ReadRicSerialNumberToDevice";
+import ReadHearNuInformationFromDevice from "../../pages/wehearDeviceQc/hearnu/ReadHearNuInformationFromDevice";
 
 const MAX_SN_LENGTH = 8; // ASSUMPTION from your friend's example (AHNRCOPS026W1006 -> AHNRCOPS). Confirm, or remove.
 
@@ -642,6 +662,20 @@ export const getHearNuMode = (side, deviceObj) => {
   };
 };
 
+export const getHearNuVersion = (side, deviceObj) => {
+  return async (dispatch) => {
+    try {
+      const version = await ReadHearNuInformationFromDevice(side, deviceObj);
+      console.log("HearNu version response", version);
+      // dispatch(DeviceVersionAction(version));
+      return version;
+    } catch (err) {
+      console.error("getHearNuVersion failed", err);
+      throw err;
+    }
+  };
+};
+
 export const getHearNuVolume = (side, deviceObj) => {
   return async (dispatch, getState) => {
     const command = [0xaa, 0x00, 0x03];
@@ -676,6 +710,126 @@ export const getHearNuCurrentVolume = (side, volume) => {
     });
   };
 };
+
+export const resetHearNuTimer = (side, deviceObj) => {
+  return async (dispatch) => {
+    const command = [0xaa, 0x07, 0x01, 0x00, 0xac];
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const response = await ReadHearNuDataFromDevice(command, side, deviceObj);
+
+      console.log("HearNu OSSEA mode response", response);
+      return response;
+    } catch (err) {
+      console.error("getHearNuOssea failed", err);
+      throw err;
+    }
+  };
+};
+
+export const getHearNuOsseaVersion = (side, deviceObj) => {
+  return async (dispatch) => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const response = await ReadHearNuInformationFromDevice(side, deviceObj);
+
+      console.log("HearNu OSSEA version response", response);
+      return response;
+    } catch (err) {
+      console.error("getHearNuOssea failed", err);
+      throw err;
+    }
+  };
+};
+
+export const getHearNuManualOsseaMode = (isChecked) => {
+  console.log("first isCheckedddddddd", isChecked);
+  return async (dispatch) => {
+    try {
+      let mode = 0;
+      dispatch({
+        type: actions.SET_HEAR_NU_OSSEA_MODE,
+        isChecked,
+        mode,
+        device_side: LISTENING_SIDE.LEFT,
+      });
+    } catch (err) {
+      console.error("getHearNuOssea failed", err);
+    }
+  };
+};
+
+export const getHearNuOsseaVolume = (side, deviceObj) => {
+  return async (dispatch, getState) => {
+    const isLeft = side === "left" || side === 1;
+    const commandId = isLeft ? 0x06 : 0x03;
+
+    // Header, CMD, GET, Payload Length, Checksum
+    const command = [0xaa, commandId, 0x00, 0x00, (0xaa ^ commandId) & 0xff];
+
+    try {
+      const response = await ReadHearNuDataFromDevice(command, side, deviceObj);
+
+      console.log("HearNu OSSEA volume response:", response);
+
+      if (!response || response.length < 13) {
+        console.warn("Invalid HearNU volume response length:", response);
+        return;
+      }
+
+      // Error response starts with 0xFF.
+      if (response[0] === 0xff) {
+        console.error("HearNU device returned error:", Array.from(response));
+        return;
+      }
+
+      // Validate response command ID.
+      if (response[0] !== commandId) {
+        console.warn("Unexpected HearNU response command:", response[0]);
+        return;
+      }
+
+      // B6-B7 = DAC_VOLUME_GAIN (little-endian based on received bytes).
+      const dacVolumeGain = response[7] | (response[8] << 8);
+
+      const volume = HEARNU_VOLUME_MAP[dacVolumeGain];
+
+      if (volume === undefined) {
+        console.warn("Unknown DAC volume gain:", dacVolumeGain.toString(16));
+        return;
+      }
+
+      console.log("HearNU volume:", {
+        side,
+        dacVolumeGain: `0x${dacVolumeGain.toString(16).padStart(4, "0")}`,
+        volume,
+      });
+
+      dispatch({
+        type: actions.SET_VOLUME_LEVEL,
+        side,
+        volume,
+      });
+    } catch (err) {
+      console.error("getHearNuOSSEA Volume failed", err);
+    }
+  };
+};
+
+export const getHearNuOsseaCurrentVolume = (side, volume) => {
+  return (dispatch, getState) => {
+    dispatch({
+      type: !getState().deviceQc.start
+        ? actions.SET_HEAR_NU_OSSEA_CURRENT_VOLUME
+        : actions.SET_HEAR_NU_OSSEA_VOLUME,
+      volume,
+      side,
+      device_side: side,
+    });
+  };
+};
+
 export const SafeBudsDeviceName = ({ type }) => {
   return async (dispatch) => {
     try {

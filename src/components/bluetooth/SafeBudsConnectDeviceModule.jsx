@@ -325,7 +325,7 @@ const SafeBudsConnectDeviceModule = ({
         SafeBudsVersionRead({
           type: "SafeBudsVersionRead",
           isVersionRead: true,
-          latestVersion: "V2",
+          latestVersion: "V3",
         }),
       );
 
@@ -335,7 +335,7 @@ const SafeBudsConnectDeviceModule = ({
       //       await CreateQcMacCheckApi({
       //         device_type: device?.device_type || DEVICES.SAFE_BUDS,
       //         mac: deviceData?.mac,
-      //         version: "V2",
+      //         version: "V3",
       //       }),
       //     async (response) => {
       //       console.log("first CreateQcMacCheckApi", response);
@@ -579,7 +579,7 @@ const SafeBudsConnectDeviceModule = ({
           return await CreateQcMacCheckApi({
             device_type: DEVICES.SAFE_BUDS,
             mac: deviceId,
-            version: "V2",
+            version: "V3",
           });
         },
 
@@ -686,15 +686,15 @@ export default SafeBudsConnectDeviceModule;
 
 // const bleNameRead = await dispatch(SafeBudsBleRead());
 // let checkCondition =
-//   bleNameRead === "SafeBuds" && String(VersionGet1).startsWith("V2")
+//   bleNameRead === "SafeBuds" && String(VersionGet1).startsWith("V3")
 //     ? false
-//     : !String(VersionGet1).startsWith("V2")
+//     : !String(VersionGet1).startsWith("V3")
 //       ? bleNameRead === "WeHear"
 //         ? false
-//         : !String(VersionGet1).startsWith("V2")
-//       : !String(VersionGet1).startsWith("V2");
+//         : !String(VersionGet1).startsWith("V3")
+//       : !String(VersionGet1).startsWith("V3");
 
-// if (bleNameRead === "WeHear" && !String(VersionGet1).startsWith("V2")) {
+// if (bleNameRead === "WeHear" && !String(VersionGet1).startsWith("V3")) {
 //   checkCondition = true;
 // }
 // console.log("!String(VersionGet).startsWith", checkCondition);

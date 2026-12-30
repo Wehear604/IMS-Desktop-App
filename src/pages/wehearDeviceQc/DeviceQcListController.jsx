@@ -169,6 +169,18 @@ const DeviceQcListController = ({
           { silicone_Strap: false },
           { cleaning_Fabric: false },
           { carry_Pouch: false },
+          { warranty_Card: false },
+        ]),
+      );
+    } else if (device?.device_type === DEVICES.HEAR_NU_OSSEA) {
+      dispatch(
+        DeviceContainsAction([
+          { manual: false },
+          { type_c_cable: false },
+          { adapter: false },
+          { silicone_Strap: false },
+          { cleaning_Fabric: false },
+          { carry_Pouch: false },
         ]),
       );
     } else if (device?.device_type === DEVICES.ITE_OPTIMA) {

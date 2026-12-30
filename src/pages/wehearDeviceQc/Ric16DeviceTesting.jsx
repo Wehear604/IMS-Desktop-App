@@ -60,7 +60,6 @@ const Ric16DeviceTesting = (isUpdate) => {
     body2: false,
     charging: false,
   });
-  const hasRun = useRef(false);
   const steps = ["First Mode", "Second Mode", "Third Mode"];
   const deviceTitle = DEVICES_NAME[device?.device_type] ?? "Unknown device";
   let headset = true;

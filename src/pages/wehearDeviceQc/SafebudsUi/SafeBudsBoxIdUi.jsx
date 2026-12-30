@@ -16,7 +16,6 @@ import {
   DeviceBoxImageAction,
 } from "../../../store/actions/deviceDataAction";
 import qrScanLogo from "../../../assets/images/qrScanLogo.svg";
-import CameraCaptureComponent from "../../../components/layouts/upload/CameraCaptureComponent";
 import { DEVICES } from "../../../utils/constants";
 
 const SafeBudsBoxIdUi = () => {

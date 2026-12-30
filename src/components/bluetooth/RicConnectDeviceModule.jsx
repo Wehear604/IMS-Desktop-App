@@ -16,6 +16,7 @@ import BluetoothIcon from "@mui/icons-material/Bluetooth";
 import {
   CHARACTERISTIC_UUID_READ_NOTIFY,
   CHARACTERISTIC_UUID_READ_WRITE,
+  DEVICE_INFORMATION_SERVICE,
   DEVICES,
   LISTENING_SIDE,
   MANUFACTURER_IDENTIFIER,
@@ -230,6 +231,16 @@ const RicConnectDevice = ({
         device = await navigator.bluetooth.requestDevice({
           filters: [{ namePrefix: "HearNU" }],
           optionalServices: [serviceUuid],
+        });
+      }
+
+      if (fitting.device_type == DEVICES.HEAR_NU_OSSEA) {
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: "HearNU-Ossea" }],
+          optionalServices: [
+            serviceUuid,
+            DEVICE_INFORMATION_SERVICE[fitting.device_type],
+          ],
         });
       } else if (fitting.device_type == DEVICES.RIC_OPTIMA_8) {
         device = await navigator.bluetooth.requestDevice({

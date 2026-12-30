@@ -645,7 +645,7 @@ const SafeBudsFotUpload = ({ setStep, step }) => {
             await CreateQcMacCheckApi({
               device_type: deviceData?.device_type,
               mac: deviceData?.mac,
-              version: "V2",
+              version: "V3",
             }),
           async (response) => {
             console.log("first CreateQcMacCheckApi", response);

@@ -33,6 +33,8 @@ import itePrimeWhite from "../../assets/images/ITE_PRIME_WHITE.svg";
 import wehearox from "../../assets/images/wehearox.svg";
 import wehear_2_0 from "../../assets/images/wehear 2 0.svg";
 import safeBuds from "../../assets/images/safebuds.svg";
+import hearNuOssea from "../../assets/images/HearnuPro.png";
+
 import hearNu from "../../assets/images/HearnuPro.png";
 
 import leftSideLogo from "../../assets/images/leftSideSmall.svg";
@@ -76,6 +78,7 @@ import HearNuConnectDeviceModule from "../../components/bluetooth/HearNuConnectD
 import ITEOptimaDeviceTesting from "./ITEOptimaDeviceTesting";
 import { CreateQcMacCheckApi } from "../../apis/qcmac.api";
 import { callApiAction } from "../../store/actions/commonAction";
+import HearNuOsseaDeviceTesting from "./HearNuOsseaDeviceTesting";
 // import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 const Header = styled(Typography)(({ theme }) => ({
   color: theme.palette.text.secondary,
@@ -173,6 +176,24 @@ const ConnectButton = ({
           "deviceAudioMicCheck",
         ),
       );
+    } else if (device.device_type == DEVICES.HEAR_NU_OSSEA) {
+      dispatch(
+        openModal(
+          !headset ? (
+            <OneViewBox sx={{ ...center }}>
+              <CircularProgress size={50} />
+              {
+                " Please connect a Bluetooth headset to start the QC process... "
+              }
+            </OneViewBox>
+          ) : (
+            <HearNuOsseaDeviceTesting />
+          ),
+          "lg",
+          true,
+          "deviceAudioMicCheck",
+        ),
+      );
     } else if (device.device_type == DEVICES.ITE_OPTIMA) {
       dispatch(
         openModal(
@@ -208,7 +229,7 @@ const ConnectButton = ({
         SafeBudsVersionRead({
           type: "SafeBudsVersionRead",
           isVersionRead: true,
-          latestVersion: "V2",
+          latestVersion: "V3",
         }),
       );
 
@@ -481,6 +502,15 @@ const DeviceConnectUi = () => {
             alt="Hear Nu Pro"
           />
         );
+
+      case DEVICES.HEAR_NU_OSSEA:
+        return (
+          <img
+            style={{ width: 160, height: 120 }}
+            src={hearNuOssea}
+            alt="Hear Nu Ossea"
+          />
+        );
       case DEVICES.SAFE_BUDS:
         return (
           <img
@@ -571,6 +601,7 @@ const DeviceConnectUi = () => {
     DEVICES.ITE_PRIME,
     DEVICES.HEAR_NU_PRO,
     DEVICES.ITE_OPTIMA,
+    DEVICES.HEAR_NU_OSSEA,
   ].includes(device.device_type);
 
   useEffect(() => {
@@ -622,6 +653,17 @@ const DeviceConnectUi = () => {
         ]),
       );
     } else if (device?.device_type === DEVICES.HEAR_NU_PRO) {
+      dispatch(
+        DeviceContainsAction([
+          { manual: false },
+          { type_c_cable: false },
+          { adapter: false },
+          { silicone_Strap: false },
+          { cleaning_Fabric: false },
+          { carry_Pouch: false },
+        ]),
+      );
+    } else if (device?.device_type === DEVICES.HEAR_NU_OSSEA) {
       dispatch(
         DeviceContainsAction([
           { manual: false },

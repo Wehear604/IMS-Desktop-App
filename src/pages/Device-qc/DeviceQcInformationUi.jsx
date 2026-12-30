@@ -159,22 +159,26 @@ const DeviceQcInformationUi = ({ id, IsVeiw }) => {
               {
                 isField: fields?.device === DEVICES.SAFE_BUDS,
                 label:
-                  fields?.device === DEVICES.HEAR_NU_PRO
+                  fields?.device === DEVICES.HEAR_NU_PRO ||
+                  fields?.device === DEVICES.HEAR_NU_OSSEA
                     ? "Classic Mac : "
                     : "Left Device Mac",
                 value:
-                  fields?.device === DEVICES.HEAR_NU_PRO
+                  fields?.device === DEVICES.HEAR_NU_PRO ||
+                  fields?.device === DEVICES.HEAR_NU_OSSEA
                     ? fields.classicMac
                     : fields?.left?.mac,
               },
               {
                 isField: fields?.device === DEVICES.SAFE_BUDS,
                 label:
-                  fields?.device === DEVICES.HEAR_NU_PRO
+                  fields?.device === DEVICES.HEAR_NU_PRO ||
+                  fields?.device === DEVICES.HEAR_NU_OSSEA
                     ? "BLE Mac : "
                     : "Right Device Mac :",
                 value: fields?.right?.mac,
               },
+
               {
                 label: "Test Case Executed",
                 value: (
@@ -264,6 +268,7 @@ const DeviceQcInformationUi = ({ id, IsVeiw }) => {
                   fields?.device === DEVICES.BTE_PRIME ||
                   fields?.device === DEVICES.RIC_OPTIMA ||
                   fields?.device === DEVICES.HEAR_NU_PRO ||
+                  fields?.device === DEVICES.HEAR_NU_OSSEA ||
                   fields?.device === DEVICES.ITE_OPTIMA
                 ),
                 label: "Device Audio Test :",
@@ -606,6 +611,7 @@ const DeviceQcInformationUi = ({ id, IsVeiw }) => {
                 ),
               },
               {
+                isField: fields?.device == DEVICES.HEAR_NU_OSSEA,
                 label: device ? "Double Touch :" : "Second Mode :",
                 value: (
                   <Box
@@ -656,7 +662,9 @@ const DeviceQcInformationUi = ({ id, IsVeiw }) => {
                 ),
               },
               {
-                isField: fields?.device == DEVICES.HEAR_NU_PRO,
+                isField:
+                  fields?.device == DEVICES.HEAR_NU_PRO ||
+                  fields?.device == DEVICES.HEAR_NU_OSSEA,
                 label: device ? "Triple Touch :" : "Third Mode :",
                 value: (
                   <Box
@@ -710,7 +718,8 @@ const DeviceQcInformationUi = ({ id, IsVeiw }) => {
                 isField:
                   fields?.device === DEVICES.RIC_OPTIMA ||
                   fields?.device === DEVICES.RIC_OPTIMA_8 ||
-                  fields?.device == DEVICES.HEAR_NU_PRO,
+                  fields?.device == DEVICES.HEAR_NU_PRO ||
+                  fields?.device == DEVICES.HEAR_NU_OSSEA,
                 label: device ? "Long Press :" : "Four Mode :",
                 value: (
                   <Box
@@ -759,6 +768,11 @@ const DeviceQcInformationUi = ({ id, IsVeiw }) => {
                     />
                   </Box>
                 ),
+              },
+
+              {
+                label: "Version",
+                value: fields?.version || "NA",
               },
             ]}
           />

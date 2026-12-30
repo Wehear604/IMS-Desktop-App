@@ -131,6 +131,13 @@ const DeviceQcListUi = ({ fields, setFields, filters, setFilters }) => {
           OnClickCenter: () => updateSuggestedProduct(DEVICES.HEAR_NU_PRO),
         };
 
+      case DEVICES.HEAR_NU_OSSEA:
+        return {
+          ...baseConfig,
+          src: hearNuPro,
+          OnClickCenter: () => updateSuggestedProduct(DEVICES.HEAR_NU_OSSEA),
+        };
+
       case DEVICES.ITE_PRIME:
         return {
           ...baseConfig,

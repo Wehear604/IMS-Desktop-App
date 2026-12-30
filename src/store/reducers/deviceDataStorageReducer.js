@@ -7,7 +7,7 @@ const initialState = {
     volume: {
       volumeIncrease: false,
       volumeDecrease: false,
-      currentVolume: 0,
+      currentVolume: null,
     },
     body: {
       body1: false,
@@ -27,7 +27,7 @@ const initialState = {
     volume: {
       volumeIncrease: false,
       volumeDecrease: false,
-      currentVolume: 0,
+      currentVolume: null,
     },
     body: {
       body1: false,
@@ -162,44 +162,35 @@ const deviceDataStorageReducer = (state = initialState, action) => {
         box_Contains: action.box_Contains,
         // device: action.device_type,
       };
-    case actions.SET_VOLUME_LEVEL:
-      if (action.side === LISTENING_SIDE.LEFT) {
-        return {
-          ...state,
-          left: {
-            ...state.left,
-            volume: {
-              volumeIncrease:
-                state.left.volume.currentVolume > action.volume
+    case actions.SET_VOLUME_LEVEL: {
+      const side = action.side === LISTENING_SIDE.LEFT ? "left" : "right";
+
+      const previousVolume = state[side].volume.currentVolume;
+
+      return {
+        ...state,
+        [side]: {
+          ...state[side],
+          volume: {
+            volumeIncrease:
+              previousVolume === null
+                ? false
+                : action.volume > previousVolume
                   ? true
-                  : state.left.volume.volumeIncrease,
-              volumeDecrease:
-                state.left.volume.currentVolume < action.volume
+                  : state[side].volume.volumeIncrease,
+
+            volumeDecrease:
+              previousVolume === null
+                ? false
+                : action.volume < previousVolume
                   ? true
-                  : state.left.volume.volumeDecrease,
-              currentVolume: action.volume,
-            },
+                  : state[side].volume.volumeDecrease,
+
+            currentVolume: action.volume,
           },
-        };
-      } else {
-        return {
-          ...state,
-          right: {
-            ...state.right,
-            volume: {
-              volumeIncrease:
-                state.right.volume.currentVolume > action.volume
-                  ? true
-                  : state.right.volume.volumeIncrease,
-              volumeDecrease:
-                state.right.volume.currentVolume < action.volume
-                  ? true
-                  : state.right.volume.volumeDecrease,
-              currentVolume: action.volume,
-            },
-          },
-        };
-      }
+        },
+      };
+    }
     case actions.SET_DEVICE_CONTAINS_DETAILS:
       return {
         ...state,
