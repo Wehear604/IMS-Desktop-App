@@ -48,7 +48,7 @@ import { createDeviceQcApi } from "../../apis/deviceQc.api";
 import { callApiAction } from "../../store/actions/commonAction";
 import ButtonComponentsUi from "../../components/button/ButtonComponentsUi";
 
-const REQUIRED_HEARNU_OSSEA_VERSION = "2.1.3.2";
+const REQUIRED_HEARNU_OSSEA_VERSION = "2.1.4.2";
 
 const HearNuOsseaDeviceTesting = ({ isUpdate }) => {
   const { device, deviceQc, deviceDataStore } = useSelector((state) => state);
